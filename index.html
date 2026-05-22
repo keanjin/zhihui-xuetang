@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智慧学堂 - AI知识问答</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ========== CSS Variables / Themes ========== */
+:root {
+  /* dark defaults — each .theme-* class overrides ALL of these */
+  --bg: #08090a;
+  --bg-surface: #0f1011;
+  --bg-elevated: #191a1b;
+  --bg-card: rgba(255,255,255,0.02);
+  --text: #f7f8f8;
+  --text-secondary: #d0d6e0;
+  --text-muted: #8a8f98;
+  --text-dim: #62666d;
+  --accent: #5e6ad2;
+  --accent-light: #828fff;
+  --accent-hover: #7170ff;
+  --border: rgba(255,255,255,0.06);
+  --border-strong: rgba(255,255,255,0.10);
+  --btn-primary-bg: #5e6ad2;
+  --btn-primary-text: #ffffff;
+  --btn-ghost-bg: rgba(255,255,255,0.03);
+  --btn-danger-bg: #dc3545;
+  --btn-success-bg: #27a644;
+  --input-bg: rgba(255,255,255,0.04);
+  --input-border: rgba(255,255,255,0.08);
+  --input-focus: rgba(94,106,210,0.4);
+  --success: #27a644;
+  --error: #dc3545;
+  --warning: #f59e0b;
+  --header-gradient: linear-gradient(135deg, #5e6ad2, #828fff);
+  --card-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+  --msg-success-bg: #065f46;
+  --msg-error-bg: #7f1d1d;
+  --rank-gold: rgba(255,215,0,0.12);
+  --rank-silver: rgba(192,192,192,0.08);
+  --rank-bronze: rgba(205,127,50,0.08);
+  --table-header-bg: rgba(94,106,210,0.15);
+  --chip-bg: rgba(255,255,255,0.06);
+  --option-hover: rgba(255,255,255,0.06);
+  --option-correct: rgba(39,166,68,0.2);
+  --option-wrong: rgba(220,53,69,0.2);
+  --shadow-lg: 0 24px 48px rgba(0,0,0,0.5);
+}
+
+/* Theme: 紫罗兰 (dark, default) */
+.theme-purple {
+  --bg: #08090a; --bg-surface: #0f1011; --bg-elevated: #191a1b;
+  --bg-card: rgba(255,255,255,0.02);
+  --text: #f7f8f8; --text-secondary: #d0d6e0; --text-muted: #8a8f98; --text-dim: #62666d;
+  --border: rgba(255,255,255,0.06); --border-strong: rgba(255,255,255,0.10);
+  --input-bg: rgba(255,255,255,0.04); --btn-ghost-bg: rgba(255,255,255,0.03);
+  --option-hover: rgba(255,255,255,0.06);
+  --card-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+  --msg-success-bg: #065f46; --msg-error-bg: #7f1d1d;
+  --rank-gold: rgba(255,215,0,0.12); --rank-silver: rgba(192,192,192,0.08); --rank-bronze: rgba(205,127,50,0.08);
+  --accent: #5e6ad2; --accent-light: #828fff; --accent-hover: #7170ff;
+  --btn-primary-bg: #5e6ad2; --input-focus: rgba(94,106,210,0.4);
+  --header-gradient: linear-gradient(135deg, #5e6ad2, #828fff);
+  --table-header-bg: rgba(94,106,210,0.15);
+  --chip-bg: rgba(255,255,255,0.06);
+}
+
+/* Theme: 青碧 (dark) */
+.theme-teal {
+  --bg: #061412; --bg-surface: #0d1f1c; --bg-elevated: #142b27;
+  --bg-card: rgba(255,255,255,0.02);
+  --text: #f0fdfa; --text-secondary: #ccfbf1; --text-muted: #5eead4; --text-dim: #2dd4bf;
+  --border: rgba(94,234,212,0.08); --border-strong: rgba(94,234,212,0.14);
+  --input-bg: rgba(255,255,255,0.04); --btn-ghost-bg: rgba(255,255,255,0.03);
+  --option-hover: rgba(94,234,212,0.08);
+  --card-shadow: 0 0 0 1px rgba(94,234,212,0.08);
+  --msg-success-bg: #064e3b; --msg-error-bg: #7f1d1d;
+  --rank-gold: rgba(255,215,0,0.12); --rank-silver: rgba(192,192,192,0.08); --rank-bronze: rgba(205,127,50,0.08);
+  --accent: #14b8a6; --accent-light: #5eead4; --accent-hover: #2dd4bf;
+  --btn-primary-bg: #0d9488; --input-focus: rgba(20,184,166,0.4);
+  --header-gradient: linear-gradient(135deg, #0d9488, #2dd4bf);
+  --table-header-bg: rgba(20,184,166,0.15);
+  --chip-bg: rgba(94,234,212,0.1);
+}
+
+/* Theme: 玫瑰 (dark) */
+.theme-rose {
+  --bg: #0f0508; --bg-surface: #1a0d11; --bg-elevated: #24151a;
+  --bg-card: rgba(255,255,255,0.02);
+  --text: #fff1f2; --text-secondary: #fecdd3; --text-muted: #fda4af; --text-dim: #e11d48;
+  --border: rgba(251,113,133,0.08); --border-strong: rgba(251,113,133,0.14);
+  --input-bg: rgba(255,255,255,0.04); --btn-ghost-bg: rgba(255,255,255,0.03);
+  --option-hover: rgba(251,113,133,0.08);
+  --card-shadow: 0 0 0 1px rgba(251,113,133,0.08);
+  --msg-success-bg: #065f46; --msg-error-bg: #7f1d1d;
+  --rank-gold: rgba(255,215,0,0.12); --rank-silver: rgba(192,192,192,0.08); --rank-bronze: rgba(205,127,50,0.08);
+  --accent: #f43f5e; --accent-light: #fb7185; --accent-hover: #e11d48;
+  --btn-primary-bg: #e11d48; --input-focus: rgba(244,63,94,0.4);
+  --header-gradient: linear-gradient(135deg, #e11d48, #fb7185);
+  --table-header-bg: rgba(244,63,94,0.15);
+  --chip-bg: rgba(251,113,133,0.1);
+}
+
+/* Theme: 琥珀 (dark) */
+.theme-amber {
+  --bg: #0c0802; --bg-surface: #19140a; --bg-elevated: #241e10;
+  --bg-card: rgba(255,255,255,0.02);
+  --text: #fffbeb; --text-secondary: #fde68a; --text-muted: #d97706; --text-dim: #b45309;
+  --border: rgba(251,191,36,0.08); --border-strong: rgba(251,191,36,0.14);
+  --input-bg: rgba(255,255,255,0.04); --btn-ghost-bg: rgba(255,255,255,0.03);
+  --option-hover: rgba(251,191,36,0.08);
+  --card-shadow: 0 0 0 1px rgba(251,191,36,0.08);
+  --msg-success-bg: #065f46; --msg-error-bg: #7f1d1d;
+  --rank-gold: rgba(255,215,0,0.12); --rank-silver: rgba(192,192,192,0.08); --rank-bronze: rgba(205,127,50,0.08);
+  --accent: #f59e0b; --accent-light: #fbbf24; --accent-hover: #d97706;
+  --btn-primary-bg: #d97706; --input-focus: rgba(245,158,11,0.4);
+  --header-gradient: linear-gradient(135deg, #b45309, #f59e0b);
+  --table-header-bg: rgba(245,158,11,0.15);
+  --chip-bg: rgba(251,191,36,0.1);
+}
+
+/* Theme: 天蓝 (dark) */
+.theme-sky {
+  --bg: #070e15; --bg-surface: #0d1822; --bg-elevated: #13232f;
+  --bg-card: rgba(255,255,255,0.02);
+  --text: #f0f9ff; --text-secondary: #bae6fd; --text-muted: #38bdf8; --text-dim: #0284c7;
+  --border: rgba(56,189,248,0.08); --border-strong: rgba(56,189,248,0.14);
+  --input-bg: rgba(255,255,255,0.04); --btn-ghost-bg: rgba(255,255,255,0.03);
+  --option-hover: rgba(56,189,248,0.08);
+  --card-shadow: 0 0 0 1px rgba(56,189,248,0.08);
+  --msg-success-bg: #065f46; --msg-error-bg: #7f1d1d;
+  --rank-gold: rgba(255,215,0,0.12); --rank-silver: rgba(192,192,192,0.08); --rank-bronze: rgba(205,127,50,0.08);
+  --accent: #0ea5e9; --accent-light: #38bdf8; --accent-hover: #0284c7;
+  --btn-primary-bg: #0284c7; --input-focus: rgba(14,165,233,0.4);
+  --header-gradient: linear-gradient(135deg, #0369a1, #38bdf8);
+  --table-header-bg: rgba(14,165,233,0.15);
+  --chip-bg: rgba(56,189,248,0.1);
+}
+
+/* Theme: 翡翠 (dark) */
+.theme-emerald {
+  --bg: #06120e; --bg-surface: #0d1f17; --bg-elevated: #142b20;
+  --bg-card: rgba(255,255,255,0.02);
+  --text: #ecfdf5; --text-secondary: #a7f3d0; --text-muted: #34d399; --text-dim: #059669;
+  --border: rgba(52,211,153,0.08); --border-strong: rgba(52,211,153,0.14);
+  --input-bg: rgba(255,255,255,0.04); --btn-ghost-bg: rgba(255,255,255,0.03);
+  --option-hover: rgba(52,211,153,0.08);
+  --card-shadow: 0 0 0 1px rgba(52,211,153,0.08);
+  --msg-success-bg: #064e3b; --msg-error-bg: #7f1d1d;
+  --rank-gold: rgba(255,215,0,0.12); --rank-silver: rgba(192,192,192,0.08); --rank-bronze: rgba(205,127,50,0.08);
+  --accent: #10b981; --accent-light: #34d399; --accent-hover: #059669;
+  --btn-primary-bg: #059669; --input-focus: rgba(16,185,129,0.4);
+  --header-gradient: linear-gradient(135deg, #047857, #34d399);
+  --table-header-bg: rgba(16,185,129,0.15);
+  --chip-bg: rgba(52,211,153,0.1);
+}
+
+/* Theme: 皓白 (light) */
+.theme-light {
+  --bg: #f8f9fa; --bg-surface: #ffffff; --bg-elevated: #f1f3f5;
+  --bg-card: #ffffff;
+  --text: #171717; --text-secondary: #4d4d4d; --text-muted: #808080; --text-dim: #a0a0a0;
+  --border: rgba(0,0,0,0.08); --border-strong: rgba(0,0,0,0.14);
+  --input-bg: #ffffff; --btn-ghost-bg: #f1f3f5;
+  --option-hover: rgba(0,0,0,0.04);
+  --card-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
+  --msg-success-bg: #d1fae5; --msg-error-bg: #fee2e2;
+  --rank-gold: rgba(255,215,0,0.25); --rank-silver: rgba(192,192,192,0.3); --rank-bronze: rgba(205,127,50,0.2);
+  --accent: #5e6ad2; --accent-light: #6366f1; --accent-hover: #4f46e5;
+  --btn-primary-bg: #5e6ad2; --input-focus: rgba(94,106,210,0.3);
+  --header-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+  --table-header-bg: rgba(94,106,210,0.08);
+  --chip-bg: rgba(94,106,210,0.08);
+}
+
+/* ========== Reset & Base ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Inter', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent-light); text-decoration: none; }
+a:hover { color: var(--accent-hover); }
+
+/* ========== Layout ========== */
+.container { max-width: 1100px; margin: 0 auto; padding: 20px 24px; }
+
+/* Header */
+.header {
+  text-align: center; padding: 32px 0 24px;
+  background: var(--header-gradient);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header h1 { font-size: 2.4em; font-weight: 700; letter-spacing: -0.04em; }
+.header p { font-size: 1.05em; color: var(--text-muted); margin-top: 6px; -webkit-text-fill-color: var(--text-muted); }
+
+/* Top bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+}
+
+/* ========== Cards ========== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 28px; margin-bottom: 20px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(12px);
+}
+.card h3 { font-size: 1.2em; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+.card h2 { font-size: 1.4em; font-weight: 600; margin-bottom: 20px; }
+
+/* ========== Auth Layout ========== */
+.auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 700px) { .auth-grid { grid-template-columns: 1fr; } }
+.auth-section { padding: 20px; background: var(--bg-surface); border-radius: 10px; border: 1px solid var(--border); }
+
+/* ========== Forms ========== */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 0.9em; color: var(--text-secondary); }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 10px 14px;
+  background: var(--input-bg); color: var(--text);
+  border: 1px solid var(--input-border);
+  border-radius: 8px; font-size: 0.95em; font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+/* Fix select dropdown visibility: force dark bg + light text on all options */
+select, select option {
+  background: var(--bg-surface) !important;
+  color: var(--text) !important;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--input-focus);
+}
+.form-group textarea { min-height: 80px; resize: vertical; }
+.form-inline { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.form-inline .form-group { flex: 1; min-width: 140px; }
+
+/* ========== Buttons ========== */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 22px; border: none; border-radius: 8px;
+  font-size: 0.9em; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: all 0.2s;
+  background: var(--btn-ghost-bg); color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+}
+.btn:hover { background: var(--option-hover); color: var(--text); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--btn-primary-bg); color: #fff; border-color: var(--btn-primary-bg); font-weight: 600; }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-danger { background: var(--btn-danger-bg); color: #fff; border-color: var(--btn-danger-bg); }
+.btn-danger:hover { opacity: 0.9; }
+.btn-success { background: var(--btn-success-bg); color: #fff; border-color: var(--btn-success-bg); }
+.btn-success:hover { opacity: 0.9; }
+.btn-sm { padding: 6px 14px; font-size: 0.82em; border-radius: 6px; }
+.btn-icon { padding: 8px; border-radius: 50%; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+.btn-full { width: 100%; justify-content: center; }
+
+/* ========== User Info Bar ========== */
+.user-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; padding: 14px 20px;
+  background: var(--bg-surface); border-radius: 10px;
+  border: 1px solid var(--border); margin-bottom: 20px;
+}
+.user-bar .user-meta { font-size: 0.9em; color: var(--text-secondary); }
+.user-bar .user-meta strong { color: var(--text); }
+.score-badge {
+  font-size: 1.3em; font-weight: 700; color: var(--accent-light);
+  background: rgba(255,255,255,0.04); padding: 6px 16px; border-radius: 20px;
+}
+
+/* ========== Search ========== */
+.search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-wrap input {
+  width: 100%; padding: 9px 14px 9px 38px;
+  background: var(--input-bg); color: var(--text);
+  border: 1px solid var(--input-border); border-radius: 20px;
+  font-size: 0.9em; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--input-focus); }
+.search-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--text-dim); font-size: 0.9em; pointer-events: none;
+}
+
+/* ========== Theme Picker ========== */
+.theme-picker { display: flex; gap: 8px; align-items: center; }
+.theme-dot {
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: all 0.2s; position: relative;
+}
+.theme-dot:hover { transform: scale(1.15); }
+.theme-dot.active { border-color: #fff; box-shadow: 0 0 10px currentColor; }
+.theme-dot.active::after {
+  content: '✓'; position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 12px; color: #fff; font-weight: bold;
+}
+
+/* ========== Events Grid ========== */
+.events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.event-card {
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px; cursor: pointer;
+  transition: all 0.2s; position: relative;
+}
+.event-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.event-card .event-type {
+  display: inline-block; padding: 3px 10px; border-radius: 12px;
+  font-size: 0.75em; font-weight: 600; margin-bottom: 10px;
+  background: var(--chip-bg); color: var(--accent-light);
+}
+.event-card h4 { font-size: 1.05em; font-weight: 600; margin-bottom: 6px; }
+.event-card p { font-size: 0.85em; color: var(--text-muted); line-height: 1.5; }
+.event-card .event-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 14px; font-size: 0.78em; color: var(--text-dim);
+}
+.event-card .difficulty-tag {
+  padding: 2px 8px; border-radius: 8px; font-weight: 600; font-size: 0.78em;
+}
+.diff-easy { background: rgba(39,166,68,0.15); color: #4ade80; }
+.diff-medium { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.diff-hard { background: rgba(220,53,69,0.15); color: #f87171; }
+
+/* ========== Quiz Area ========== */
+.quiz-container { text-align: center; }
+.question-text { font-size: 1.25em; font-weight: 600; margin-bottom: 24px; line-height: 1.6; }
+.options-grid { display: grid; gap: 12px; margin-bottom: 24px; }
+.option-btn {
+  padding: 14px 18px; text-align: left;
+  background: var(--bg-surface); color: var(--text);
+  border: 1px solid var(--border-strong); border-radius: 10px;
+  cursor: pointer; font-size: 0.95em; font-family: inherit;
+  transition: all 0.2s;
+}
+.option-btn:hover:not(:disabled) { background: var(--option-hover); border-color: var(--accent); }
+.option-btn:disabled { cursor: not-allowed; }
+.option-btn.correct { background: var(--option-correct); border-color: var(--success); color: #4ade80; }
+.option-btn.wrong { background: var(--option-wrong); border-color: var(--error); color: #f87171; }
+.explanation-box {
+  margin-top: 20px; padding: 16px; background: rgba(94,106,210,0.08);
+  border: 1px solid rgba(94,106,210,0.2); border-radius: 10px;
+  text-align: left; font-size: 0.9em; color: var(--text-secondary);
+  display: none;
+}
+
+/* ========== Leaderboard ========== */
+.rank-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; border-radius: 8px; margin-bottom: 6px;
+  border: 1px solid transparent; transition: background 0.2s;
+}
+.rank-item:hover { background: var(--option-hover); }
+.rank-item:nth-child(1) { background: var(--rank-gold); border-color: rgba(255,215,0,0.2); }
+.rank-item:nth-child(2) { background: var(--rank-silver); border-color: rgba(192,192,192,0.15); }
+.rank-item:nth-child(3) { background: var(--rank-bronze); border-color: rgba(205,127,50,0.15); }
+.rank-pos { font-weight: 700; width: 30px; color: var(--text-dim); }
+.rank-name { flex: 1; }
+.rank-score { font-weight: 700; color: var(--accent-light); }
+
+/* ========== Admin Table ========== */
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+.admin-table th, .admin-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+.admin-table th { background: var(--table-header-bg); color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+.admin-table tr:hover td { background: var(--option-hover); }
+
+/* ========== Toast Messages ========== */
+.toast {
+  position: fixed; top: 24px; right: 24px; z-index: 9999;
+  padding: 14px 22px; border-radius: 10px; color: #fff;
+  font-weight: 500; font-size: 0.9em; animation: slideIn 0.3s ease;
+  box-shadow: var(--shadow-lg); max-width: 380px;
+}
+.toast-success { background: var(--msg-success-bg); border: 1px solid rgba(39,166,68,0.4); }
+.toast-error { background: var(--msg-error-bg); border: 1px solid rgba(220,53,69,0.4); }
+.toast-info { background: rgba(94,106,210,0.3); border: 1px solid rgba(94,106,210,0.4); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ========== Spinner ========== */
+.spinner {
+  width: 36px; height: 36px; border: 3px solid var(--border-strong);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 14px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ========== Modal ========== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal {
+  background: var(--bg-surface); border: 1px solid var(--border-strong);
+  border-radius: 14px; padding: 28px; width: 92vw; max-width: 560px;
+  max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+}
+.modal h3 { margin-bottom: 20px; }
+
+/* ========== Misc ========== */
+.empty-state { text-align: center; color: var(--text-dim); padding: 40px 20px; }
+.empty-state .icon { font-size: 3em; margin-bottom: 12px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75em; font-weight: 600; }
+.admin-badge { background: var(--accent); color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 0.8em; }
+
+/* ========== Responsive ========== */
+@media (max-width: 768px) {
+  .container { padding: 12px; }
+  .header h1 { font-size: 1.6em; }
+  .card { padding: 18px; }
+  .events-grid { grid-template-columns: 1fr; }
+  .topbar { flex-direction: column; align-items: stretch; }
+  .search-wrap { width: 100%; }
+  .user-bar { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>📚 智慧学堂 — AI知识问答</h1>
+    <p>探索知识，挑战自我</p>
+  </div>
+
+  <!-- ===== AUTH SCREEN ===== -->
+  <div id="authScreen">
+    <div class="card">
+      <div class="auth-grid">
+        <!-- Login -->
+        <div class="auth-section">
+          <h3>🔑 登录</h3>
+          <div class="form-group"><label>网名</label><input type="text" id="loginNickname" placeholder="请输入网名"></div>
+          <div class="form-group"><label>密码</label><input type="password" id="loginPassword" placeholder="请输入密码" onkeydown="if(event.key==='Enter')login()"></div>
+          <button class="btn btn-primary btn-full" onclick="login()">登录</button>
+        </div>
+        <!-- Register -->
+        <div class="auth-section">
+          <h3>📝 注册</h3>
+          <div class="form-group"><label>网名</label><input type="text" id="regNickname" placeholder="请输入网名"></div>
+          <div class="form-group"><label>真实姓名</label><input type="text" id="regRealName" placeholder="请输入真实姓名"></div>
+          <div class="form-group"><label>班级</label><input type="text" id="regClass" placeholder="如：九(1)班"></div>
+          <div class="form-group">
+            <label>年级</label>
+            <select id="regGrade">
+              <option value="六年级">六年级</option><option value="七年级">七年级</option>
+              <option value="八年级">八年级</option><option value="九年级">九年级</option>
+            </select>
+          </div>
+          <div class="form-group"><label>密码</label><input type="password" id="regPassword" placeholder="请设置密码"></div>
+          <button class="btn btn-success btn-full" onclick="register()">注册</button>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:20px; padding-top:20px; border-top:1px solid var(--border);">
+        <button class="btn" onclick="showAdminLogin()">👑 管理员入口</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN SCREEN ===== -->
+  <div id="mainScreen" style="display:none;">
+    <!-- Top Bar: search + filters + theme -->
+    <div class="topbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="搜索事件、知识点..." oninput="renderEvents()">
+      </div>
+      <select id="filterType" onchange="renderEvents()" style="padding:8px 12px; background:var(--input-bg); color:var(--text); border:1px solid var(--input-border); border-radius:8px; font-size:0.85em; font-family:inherit; outline:none; cursor:pointer;">
+        <option value="">📚 全部学科</option>
+        <option value="数学">数学</option><option value="英语">英语</option><option value="物理">物理</option>
+        <option value="化学">化学</option><option value="历史">历史</option><option value="生物">生物</option>
+        <option value="综合">综合</option>
+      </select>
+      <select id="filterDifficulty" onchange="renderEvents()" style="padding:8px 12px; background:var(--input-bg); color:var(--text); border:1px solid var(--input-border); border-radius:8px; font-size:0.85em; font-family:inherit; outline:none; cursor:pointer;">
+        <option value="">📊 全部难度</option>
+        <option value="easy">简单</option><option value="medium">中等</option><option value="hard">困难</option>
+      </select>
+      <div class="theme-picker" id="themePicker"></div>
+    </div>
+
+    <!-- User Bar -->
+    <div class="user-bar">
+      <div class="user-meta">
+        <strong>👤 <span id="displayNickname"></span></strong>
+        &nbsp;|&nbsp; 班级：<span id="displayClass"></span>
+        &nbsp;|&nbsp; 年级：<span id="displayGrade"></span>
+        <span id="adminBadge" class="admin-badge" style="display:none; margin-left:8px;">管理员</span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <div class="score-badge">⭐ <span id="userScore">0</span> 分</div>
+        <button class="btn btn-sm" onclick="showAdminPanel()" id="adminPanelBtn" style="display:none;">⚙ 管理</button>
+        <button class="btn btn-sm btn-danger" onclick="logout()">🚪 退出</button>
+      </div>
+    </div>
+
+    <!-- Events List -->
+    <div class="card">
+      <h2>📋 知识事件</h2>
+      <div class="events-grid" id="eventsGrid"></div>
+      <div class="empty-state" id="eventsEmpty" style="display:none;">
+        <div class="icon">📭</div>
+        <p>没有找到匹配的事件</p>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="card">
+      <h3>🏆 积分排行榜</h3>
+      <div class="form-inline" style="margin-bottom:16px;">
+        <div class="form-group" style="max-width:200px;">
+          <select id="rankGrade" onchange="renderLeaderboard()">
+            <option value="全部">全部年级</option>
+            <option value="六年级">六年级</option><option value="七年级">七年级</option>
+            <option value="八年级">八年级</option><option value="九年级">九年级</option>
+          </select>
+        </div>
+      </div>
+      <div id="rankList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIZ MODAL ===== -->
+<div class="modal-overlay" id="quizModal" style="display:none;">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="margin:0;">📝 <span id="quizTitle"></span></h3>
+      <button class="btn btn-sm" onclick="closeQuiz()">✕ 关闭</button>
+    </div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<!-- ===== ADMIN PANEL MODAL ===== -->
+<div class="modal-overlay" id="adminModal" style="display:none;">
+  <div class="modal" style="max-width:700px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="margin:0;">🔧 管理员面板</h3>
+      <button class="btn btn-sm" onclick="closeAdminPanel()">✕ 关闭</button>
+    </div>
+    <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" onclick="showAddEventForm()">＋ 添加事件</button>
+      <select id="adminRankGrade" onchange="renderAdminUsers()" style="padding:6px 12px; background:var(--input-bg); color:var(--text); border:1px solid var(--input-border); border-radius:6px;">
+        <option value="全部">全部年级</option>
+        <option value="六年级">六年级</option><option value="七年级">七年级</option>
+        <option value="八年级">八年级</option><option value="九年级">九年级</option>
+      </select>
+    </div>
+    <!-- Event management -->
+    <h4 style="margin-bottom:10px; color:var(--text-secondary);">📋 事件列表</h4>
+    <div id="adminEventsList"></div>
+    <!-- User management -->
+    <h4 style="margin:20px 0 10px; color:var(--text-secondary);">👥 用户列表</h4>
+    <div style="overflow-x:auto;" id="adminUsersTable"></div>
+    <!-- Add/Edit Event Form -->
+    <div id="eventForm" style="display:none; margin-top:20px; padding:20px; background:var(--bg-surface); border-radius:10px; border:1px solid var(--border);">
+      <h4 id="eventFormTitle" style="margin-bottom:16px;">添加事件</h4>
+      <input type="hidden" id="editEventId">
+      <div class="form-group"><label>事件标题</label><input type="text" id="eventTitle" placeholder="如：勾股定理专项练习"></div>
+      <div class="form-group"><label>描述</label><textarea id="eventDesc" placeholder="简短描述这个事件..."></textarea></div>
+      <div class="form-inline">
+        <div class="form-group"><label>类型</label><input type="text" id="eventType" placeholder="如：数学、英语" value="综合"></div>
+        <div class="form-group">
+          <label>难度</label>
+          <select id="eventDifficulty"><option value="easy">简单</option><option value="medium" selected>中等</option><option value="hard">困难</option></select>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn btn-primary btn-sm" onclick="saveEvent()">💾 保存事件</button>
+        <button class="btn btn-sm" onclick="cancelEventForm()">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA LAYER ====================
+const ADMIN_PASSWORD = 'admin888';
+const STORAGE_KEY = 'quiz_app_data';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : getDefaultData();
+  } catch(e) { return getDefaultData(); }
+}
+
+function getDefaultData() {
+  return {
+    users: [],
+    events: [
+      { id: 'evt1', title: '勾股定理专项练习', desc: '直角三角形的边长关系，涵盖基础计算与应用题', type: '数学', difficulty: 'medium', createdAt: Date.now() },
+      { id: 'evt2', title: '现在完成时语法', desc: '英语现在完成时的用法、标志词与句型转换', type: '英语', difficulty: 'easy', createdAt: Date.now() - 86400000 },
+      { id: 'evt3', title: '二次函数图像', desc: '二次函数的顶点、对称轴、与x轴交点及实际应用', type: '数学', difficulty: 'hard', createdAt: Date.now() - 172800000 },
+      { id: 'evt4', title: '欧姆定律实验', desc: '电流、电压、电阻的关系及电路分析', type: '物理', difficulty: 'medium', createdAt: Date.now() - 259200000 },
+      { id: 'evt5', title: '辛亥革命', desc: '辛亥革命的历史背景、主要人物及历史意义', type: '历史', difficulty: 'easy', createdAt: Date.now() - 345600000 },
+      { id: 'evt6', title: '化学方程式配平', desc: '质量守恒定律、常见化学反应方程式配平技巧', type: '化学', difficulty: 'medium', createdAt: Date.now() - 432000000 }
+    ],
+    theme: 'purple'
+  };
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+let appData = loadData();
+let currentUser = null;
+let isAdmin = false;
+
+// ==================== UTILS ====================
+function toast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity 0.3s'; setTimeout(()=>el.remove(),300); }, 2500);
+}
+
+function genId() { return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+
+// Fuzzy search
+function fuzzyMatch(text, query) {
+  if (!query) return true;
+  const t = text.toLowerCase();
+  const q = query.toLowerCase();
+  // Direct substring match
+  if (t.includes(q)) return true;
+  // Fuzzy: all query chars appear in order
+  let qi = 0;
+  for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+    if (t[ti] === q[qi]) qi++;
+  }
+  return qi === q.length;
+}
+
+// ==================== THEME ====================
+const THEMES = {
+  purple:  { name: '紫罗兰', color: '#5e6ad2' },
+  teal:    { name: '青碧',   color: '#14b8a6' },
+  rose:    { name: '玫瑰',   color: '#f43f5e' },
+  amber:   { name: '琥珀',   color: '#f59e0b' },
+  sky:     { name: '天蓝',   color: '#0ea5e9' },
+  emerald: { name: '翡翠',   color: '#10b981' },
+  light:   { name: '皓白',   color: '#e5e7eb' }
+};
+
+function initThemePicker() {
+  const picker = document.getElementById('themePicker');
+  let html = '';
+  for (const [key, t] of Object.entries(THEMES)) {
+    const active = document.body.classList.contains('theme-' + key) ? ' active' : '';
+    html += `<div class="theme-dot${active}" data-theme="${key}"
+      onclick="selectTheme('${key}')" title="${t.name}"
+      style="background:${t.color};color:${t.color};"></div>`;
+  }
+  picker.innerHTML = html;
+}
+
+function selectTheme(key) {
+  document.body.classList.forEach(c => { if (c.startsWith('theme-')) document.body.classList.remove(c); });
+  document.body.classList.add('theme-' + key);
+  appData.theme = key;
+  saveData(appData);
+  document.querySelectorAll('.theme-dot').forEach(d => {
+    d.classList.toggle('active', d.dataset.theme === key);
+  });
+}
+
+function loadTheme() {
+  const saved = appData.theme || 'purple';
+  document.body.classList.add('theme-' + saved);
+}
+
+// ==================== AUTH ====================
+function login() {
+  const nickname = document.getElementById('loginNickname').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if (!nickname || !password) return toast('请填写网名和密码', 'error');
+  const user = appData.users.find(u => u.nickname === nickname && u.password === password);
+  if (!user) return toast('网名或密码错误', 'error');
+  setCurrentUser(user);
+  toast(`欢迎回来，${nickname}！`, 'success');
+}
+
+function register() {
+  const nickname = document.getElementById('regNickname').value.trim();
+  const realName = document.getElementById('regRealName').value.trim();
+  const className = document.getElementById('regClass').value.trim();
+  const grade = document.getElementById('regGrade').value;
+  const password = document.getElementById('regPassword').value;
+  if (!nickname || !realName || !className || !password) return toast('请填写所有信息！', 'error');
+  if (appData.users.find(u => u.nickname === nickname)) return toast('该网名已被注册', 'error');
+  const user = {
+    id: genId(), nickname, realName, className, grade, password,
+    totalScore: 0, isAdmin: false, createdAt: Date.now()
+  };
+  appData.users.push(user);
+  saveData(appData);
+  toast('注册成功！请登录', 'success');
+  document.getElementById('regNickname').value = '';
+  document.getElementById('regRealName').value = '';
+  document.getElementById('regClass').value = '';
+  document.getElementById('regPassword').value = '';
+}
+
+function setCurrentUser(user) {
+  currentUser = user;
+  isAdmin = user.isAdmin || false;
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('mainScreen').style.display = 'block';
+  document.getElementById('displayNickname').textContent = user.nickname;
+  document.getElementById('displayClass').textContent = user.className;
+  document.getElementById('displayGrade').textContent = user.grade;
+  document.getElementById('userScore').textContent = user.totalScore;
+  document.getElementById('adminBadge').style.display = isAdmin ? 'inline-block' : 'none';
+  document.getElementById('adminPanelBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+  renderEvents();
+  renderLeaderboard();
+}
+
+function logout() {
+  currentUser = null;
+  isAdmin = false;
+  document.getElementById('authScreen').style.display = 'block';
+  document.getElementById('mainScreen').style.display = 'none';
+  document.getElementById('loginNickname').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('adminModal').style.display = 'none';
+  document.getElementById('quizModal').style.display = 'none';
+}
+
+function showAdminLogin() {
+  const pwd = prompt('请输入管理员密码：');
+  if (!pwd) return;
+  // Try the static admin password first
+  if (pwd === ADMIN_PASSWORD) {
+    // Find or create admin user
+    let adminUser = appData.users.find(u => u.isAdmin);
+    if (!adminUser) {
+      adminUser = {
+        id: genId(), nickname: '管理员', realName: '管理员', className: '—', grade: '—',
+        password: ADMIN_PASSWORD, totalScore: 0, isAdmin: true, createdAt: Date.now()
+      };
+      appData.users.push(adminUser);
+      saveData(appData);
+    }
+    setCurrentUser(adminUser);
+    toast('管理员登录成功', 'success');
+    return;
+  }
+  // Also check registered admin users
+  const admin = appData.users.find(u => u.isAdmin && u.password === pwd);
+  if (admin) { setCurrentUser(admin); toast('管理员登录成功', 'success'); return; }
+  toast('密码错误', 'error');
+}
+
+// ==================== EVENTS ====================
+function renderEvents() {
+  const query = document.getElementById('searchInput')?.value || '';
+  const filterType = document.getElementById('filterType')?.value || '';
+  const filterDiff = document.getElementById('filterDifficulty')?.value || '';
+  const grid = document.getElementById('eventsGrid');
+  const empty = document.getElementById('eventsEmpty');
+
+  let events = appData.events.filter(e => {
+    // Text search
+    const matchText = fuzzyMatch(e.title, query) || fuzzyMatch(e.desc, query) || fuzzyMatch(e.type, query);
+    // Type/subject filter
+    const matchType = !filterType || e.type === filterType;
+    // Difficulty filter
+    const matchDiff = !filterDiff || e.difficulty === filterDiff;
+    return matchText && matchType && matchDiff;
+  });
+
+  if (events.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const diffLabels = { easy: '简单', medium: '中等', hard: '困难' };
+  const diffClasses = { easy: 'diff-easy', medium: 'diff-medium', hard: 'diff-hard' };
+
+  grid.innerHTML = events.map(e => `
+    <div class="event-card" onclick="startQuiz('${e.id}')">
+      <span class="event-type">${e.type}</span>
+      <h4>${e.title}</h4>
+      <p>${e.desc}</p>
+      <div class="event-meta">
+        <span>🕐 ${new Date(e.createdAt).toLocaleDateString('zh-CN')}</span>
+        <span class="difficulty-tag ${diffClasses[e.difficulty] || ''}">${diffLabels[e.difficulty] || e.difficulty}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==================== QUIZ ====================
+let quizState = null;
+
+function startQuiz(eventId) {
+  if (!currentUser) return toast('请先登录', 'error');
+  const event = appData.events.find(e => e.id === eventId);
+  if (!event) return;
+  quizState = {
+    event,
+    questions: generateQuizQuestions(event),
+    index: 0,
+    score: 0,
+    answered: false
+  };
+  document.getElementById('quizModal').style.display = 'flex';
+  document.getElementById('quizTitle').textContent = event.title;
+  showQuestion();
+}
+
+function generateQuizQuestions(event) {
+  // Generate questions based on event type and difficulty
+  const banks = {
+    '数学': [
+      { q: `${event.title}中，直角三角形的两条直角边分别为3和4，斜边长为？`, opts: ['5', '6', '7', '8'], correct: 0, exp: '根据勾股定理：3²+4²=9+16=25，√25=5。', pts: 10 },
+      { q: `${event.title}相关：若a²+b²=c²，以下哪个是直角三角形的判定条件？`, opts: ['a+b>c', 'a²+b²=c²', 'a×b=c', 'a-b=c'], correct: 1, exp: '勾股定理的逆定理：若三角形两边平方和等于第三边平方，则为直角三角形。', pts: 10 },
+      { q: `${event.title}练习：二次函数y=x²-4x+3的顶点坐标是？`, opts: ['(2,-1)', '(1,0)', '(3,0)', '(2,1)'], correct: 0, exp: '配方：y=(x-2)²-1，顶点为(2,-1)。', pts: 15 },
+    ],
+    '英语': [
+      { q: `${event.title}：I ___ my homework already.`, opts: ['have finished', 'finished', 'finish', 'am finishing'], correct: 0, exp: '现在完成时结构：have/has + 过去分词，already 是标志词。', pts: 10 },
+      { q: `${event.title}：She ___ to Beijing twice.`, opts: ['has been', 'went', 'goes', 'has gone'], correct: 0, exp: 'has been to 表示"去过已回"，has gone to 表示"去了未回"。', pts: 10 },
+      { q: `${event.title}：以下哪项是现在完成时的标志词？`, opts: ['yesterday', 'since 2020', 'tomorrow', 'now'], correct: 1, exp: 'since + 时间点是现在完成时的典型标志词。', pts: 10 },
+    ],
+    '物理': [
+      { q: `${event.title}：欧姆定律的公式是？`, opts: ['U=IR', 'P=UI', 'W=Fs', 'F=ma'], correct: 0, exp: '欧姆定律：导体中的电流与电压成正比，与电阻成反比，即 I=U/R 或 U=IR。', pts: 10 },
+      { q: `${event.title}：一个电阻为10Ω的用电器，两端电压为5V，通过的电流是？`, opts: ['0.5A', '2A', '50A', '0.2A'], correct: 0, exp: '根据欧姆定律 I=U/R=5/10=0.5A。', pts: 10 },
+      { q: `${event.title}：串联电路中，总电阻与各电阻的关系是？`, opts: ['R总=R1+R2', '1/R总=1/R1+1/R2', 'R总=R1×R2', 'R总=R1-R2'], correct: 0, exp: '串联电路总电阻等于各电阻之和。并联则为倒数之和。', pts: 15 },
+    ],
+    '历史': [
+      { q: `${event.title}：辛亥革命爆发于哪一年？`, opts: ['1911年', '1912年', '1919年', '1905年'], correct: 0, exp: '辛亥革命于1911年（农历辛亥年）爆发，推翻了清朝统治。', pts: 10 },
+      { q: `${event.title}：辛亥革命的领导人物是？`, opts: ['孙中山', '李鸿章', '袁世凯', '康有为'], correct: 0, exp: '孙中山先生是辛亥革命的领袖，被尊称为"国父"。', pts: 10 },
+      { q: `${event.title}：辛亥革命的历史意义是？`, opts: ['推翻了封建帝制', '建立了社会主义', '实现了工业化', '完成了土地改革'], correct: 0, exp: '辛亥革命推翻了延续两千多年的封建君主专制制度，建立了共和政体。', pts: 10 },
+    ],
+    '化学': [
+      { q: `${event.title}：化学方程式配平遵循什么定律？`, opts: ['质量守恒定律', '能量守恒定律', '电荷守恒定律', '动量守恒定律'], correct: 0, exp: '化学方程式配平必须遵循质量守恒定律——反应前后原子种类和数量不变。', pts: 10 },
+      { q: `${event.title}：2H₂+O₂→2H₂O中，H₂和O₂的系数比是？`, opts: ['2:1', '1:2', '1:1', '2:2'], correct: 0, exp: '从方程式直接看出，氢气(H₂)系数为2，氧气(O₂)系数为1，比例为2:1。', pts: 10 },
+      { q: `${event.title}：以下哪个方程式的配平是正确的？`, opts: ['2Mg+O₂→2MgO', 'Mg+O₂→MgO', 'Mg+2O₂→MgO', '2Mg+2O₂→2MgO'], correct: 0, exp: '左边2个Mg和2个O，右边2个MgO也是2个Mg和2个O，配平正确。', pts: 15 },
+    ]
+  };
+
+  const type = event.type;
+  let questions = [];
+
+  // Find matching bank
+  for (const [key, qs] of Object.entries(banks)) {
+    if (type.includes(key)) { questions = [...qs]; break; }
+  }
+
+  // If no match, use generic questions
+  if (questions.length === 0) {
+    questions = [
+      { q: `关于"${event.title}"，以下说法正确的是？`, opts: ['选项A', '选项B', '选项C', '选项D'], correct: 0, exp: '这是一道示例题目。', pts: 10 },
+      { q: `${event.title}的核心概念是什么？`, opts: ['概念A', '概念B', '概念C', '概念D'], correct: 1, exp: '核心概念的详细讲解。', pts: 10 },
+      { q: `${event.title}的应用场景不包括？`, opts: ['场景A', '场景B', '场景C', '场景D'], correct: 3, exp: '排除法找出不适用场景。', pts: 10 },
+    ];
+  }
+
+  // Shuffle and pick based on difficulty
+  const count = event.difficulty === 'easy' ? 3 : event.difficulty === 'hard' ? 5 : 4;
+  for (let i = questions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+  }
+
+  return questions.slice(0, count);
+}
+
+function showQuestion() {
+  if (!quizState || quizState.index >= quizState.questions.length) return endQuiz();
+
+  const q = quizState.questions[quizState.index];
+  quizState.answered = false;
+
+  document.getElementById('quizBody').innerHTML = `
+    <div class="quiz-container">
+      <div style="color:var(--text-dim); margin-bottom:8px;">
+        第 ${quizState.index + 1} / ${quizState.questions.length} 题 &nbsp;|&nbsp;
+        当前得分：<span style="color:var(--accent-light); font-weight:700;">${quizState.score}</span>
+      </div>
+      <div class="question-text">${q.q}</div>
+      <div class="options-grid" id="optionsGrid">
+        ${q.opts.map((opt, i) => `
+          <button class="option-btn" onclick="checkAnswer(${i})" id="opt${i}">
+            ${String.fromCharCode(65+i)}. ${opt}
+          </button>
+        `).join('')}
+      </div>
+      <div class="explanation-box" id="explanationBox">
+        <strong>📖 解析：</strong><span id="explanationText"></span>
+      </div>
+      <button class="btn btn-primary" id="nextQuizBtn" style="display:none;" onclick="nextQuestion()">下一题 ▶</button>
+    </div>
+  `;
+}
+
+function checkAnswer(selected) {
+  if (!quizState || quizState.answered) return;
+  const q = quizState.questions[quizState.index];
+  const isCorrect = selected === q.correct;
+  quizState.answered = true;
+
+  // Highlight options
+  for (let i = 0; i < q.opts.length; i++) {
+    const btn = document.getElementById('opt' + i);
+    if (!btn) continue;
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    if (i === selected && !isCorrect) btn.classList.add('wrong');
+  }
+
+  if (isCorrect) {
+    quizState.score += q.pts;
+    toast(`✅ 正确！+${q.pts}分`, 'success');
+  } else {
+    toast(`❌ 错误！正确答案是：${q.opts[q.correct]}`, 'error');
+    document.getElementById('explanationText').textContent = ' ' + q.exp;
+    document.getElementById('explanationBox').style.display = 'block';
+  }
+
+  document.getElementById('nextQuizBtn').style.display = 'inline-flex';
+  // Update score display in quiz
+  const scoreSpan = document.querySelector('#quizBody .quiz-container div span');
+  if (scoreSpan) scoreSpan.textContent = quizState.score;
+}
+
+function nextQuestion() {
+  quizState.index++;
+  showQuestion();
+}
+
+function endQuiz() {
+  if (!quizState) return;
+  // Update user score
+  const user = appData.users.find(u => u.id === currentUser.id);
+  if (user) {
+    user.totalScore += quizState.score;
+    currentUser.totalScore = user.totalScore;
+    saveData(appData);
+    document.getElementById('userScore').textContent = user.totalScore;
+  }
+
+  const total = quizState.questions.length;
+  const correct = quizState.questions.filter((q, i) => {
+    // We can't easily re-check, so approximate from score
+    return true; // Simplification - show total
+  }).length;
+
+  document.getElementById('quizBody').innerHTML = `
+    <div class="quiz-container">
+      <div style="font-size:3em; margin-bottom:12px;">🎉</div>
+      <h3 style="margin-bottom:8px;">答题完成！</h3>
+      <p style="color:var(--text-secondary); margin-bottom:6px;">
+        本次获得 <strong style="color:var(--accent-light); font-size:1.3em;">${quizState.score}</strong> 分
+      </p>
+      <p style="color:var(--text-dim); margin-bottom:20px;">
+        总分：<strong style="color:var(--text);">${currentUser.totalScore}</strong> 分
+      </p>
+      <button class="btn btn-primary" onclick="closeQuiz()">返回列表</button>
+    </div>
+  `;
+
+  quizState = null;
+  renderLeaderboard();
+  renderEvents();
+}
+
+function closeQuiz() {
+  document.getElementById('quizModal').style.display = 'none';
+  quizState = null;
+}
+
+// ==================== LEADERBOARD ====================
+function renderLeaderboard() {
+  const grade = document.getElementById('rankGrade').value;
+  let users = [...appData.users];
+  if (grade !== '全部') users = users.filter(u => u.grade === grade);
+  users.sort((a, b) => b.totalScore - a.totalScore);
+
+  const container = document.getElementById('rankList');
+  if (users.length === 0) {
+    container.innerHTML = '<div class="empty-state"><p>暂无数据</p></div>';
+    return;
+  }
+
+  container.innerHTML = users.slice(0, 20).map((u, i) => `
+    <div class="rank-item">
+      <span class="rank-pos">${i+1}</span>
+      <span class="rank-name">${u.nickname} ${i===0?'👑':i===1?'🥈':i===2?'🥉':''}</span>
+      <span style="color:var(--text-dim); font-size:0.85em;">${u.grade} · ${u.className}</span>
+      <span class="rank-score">${u.totalScore} 分</span>
+    </div>
+  `).join('');
+}
+
+// ==================== ADMIN PANEL ====================
+function showAdminPanel() {
+  if (!isAdmin) return toast('权限不足', 'error');
+  document.getElementById('adminModal').style.display = 'flex';
+  renderAdminEvents();
+  renderAdminUsers();
+}
+
+function closeAdminPanel() {
+  document.getElementById('adminModal').style.display = 'none';
+  document.getElementById('eventForm').style.display = 'none';
+}
+
+function renderAdminEvents() {
+  const container = document.getElementById('adminEventsList');
+  if (appData.events.length === 0) {
+    container.innerHTML = '<div class="empty-state"><p>暂无事件</p></div>';
+    return;
+  }
+  container.innerHTML = `
+    <table class="admin-table">
+      <tr><th>标题</th><th>类型</th><th>难度</th><th>日期</th><th>操作</th></tr>
+      ${appData.events.map(e => `
+        <tr>
+          <td>${e.title}</td>
+          <td>${e.type}</td>
+          <td>${e.difficulty}</td>
+          <td>${new Date(e.createdAt).toLocaleDateString('zh-CN')}</td>
+          <td>
+            <button class="btn btn-sm" onclick="editEvent('${e.id}')">✏️ 编辑</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteEvent('${e.id}')">🗑 删除</button>
+          </td>
+        </tr>
+      `).join('')}
+    </table>
+  `;
+}
+
+function renderAdminUsers() {
+  const grade = document.getElementById('adminRankGrade').value;
+  let users = [...appData.users];
+  if (grade !== '全部') users = users.filter(u => u.grade === grade);
+  users.sort((a, b) => b.totalScore - a.totalScore);
+
+  const container = document.getElementById('adminUsersTable');
+  if (users.length === 0) {
+    container.innerHTML = '<div class="empty-state"><p>暂无用户</p></div>';
+    return;
+  }
+  container.innerHTML = `
+    <table class="admin-table">
+      <tr><th>网名</th><th>真实姓名</th><th>班级</th><th>年级</th><th>积分</th><th>角色</th></tr>
+      ${users.map(u => `
+        <tr>
+          <td>${u.nickname}</td>
+          <td><strong>${u.realName}</strong></td>
+          <td>${u.className}</td>
+          <td>${u.grade}</td>
+          <td>${u.totalScore}</td>
+          <td>${u.isAdmin ? '<span class="badge" style="background:var(--accent);color:#fff;">管理员</span>' : '用户'}</td>
+        </tr>
+      `).join('')}
+    </table>
+  `;
+}
+
+function showAddEventForm() {
+  document.getElementById('eventForm').style.display = 'block';
+  document.getElementById('eventFormTitle').textContent = '✨ 添加新事件';
+  document.getElementById('editEventId').value = '';
+  document.getElementById('eventTitle').value = '';
+  document.getElementById('eventDesc').value = '';
+  document.getElementById('eventType').value = '综合';
+  document.getElementById('eventDifficulty').value = 'medium';
+}
+
+function editEvent(eventId) {
+  const event = appData.events.find(e => e.id === eventId);
+  if (!event) return;
+  document.getElementById('eventForm').style.display = 'block';
+  document.getElementById('eventFormTitle').textContent = '✏️ 编辑事件';
+  document.getElementById('editEventId').value = event.id;
+  document.getElementById('eventTitle').value = event.title;
+  document.getElementById('eventDesc').value = event.desc;
+  document.getElementById('eventType').value = event.type;
+  document.getElementById('eventDifficulty').value = event.difficulty;
+}
+
+function cancelEventForm() {
+  document.getElementById('eventForm').style.display = 'none';
+}
+
+function saveEvent() {
+  const id = document.getElementById('editEventId').value;
+  const title = document.getElementById('eventTitle').value.trim();
+  const desc = document.getElementById('eventDesc').value.trim();
+  const type = document.getElementById('eventType').value.trim() || '综合';
+  const difficulty = document.getElementById('eventDifficulty').value;
+  if (!title) return toast('请输入事件标题', 'error');
+
+  if (id) {
+    // Edit
+    const event = appData.events.find(e => e.id === id);
+    if (event) {
+      event.title = title; event.desc = desc; event.type = type; event.difficulty = difficulty;
+    }
+  } else {
+    // Add
+    appData.events.push({ id: genId(), title, desc, type, difficulty, createdAt: Date.now() });
+  }
+
+  saveData(appData);
+  cancelEventForm();
+  renderAdminEvents();
+  renderEvents();
+  toast(id ? '事件已更新' : '事件已添加', 'success');
+}
+
+function deleteEvent(eventId) {
+  if (!confirm('确定要删除这个事件吗？此操作不可撤销。')) return;
+  appData.events = appData.events.filter(e => e.id !== eventId);
+  saveData(appData);
+  renderAdminEvents();
+  renderEvents();
+  toast('事件已删除', 'info');
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', () => {
+  loadTheme();
+  initThemePicker();
+
+  // Try auto-login from last session
+  const savedUserId = localStorage.getItem('quiz_current_user');
+  if (savedUserId) {
+    const user = appData.users.find(u => u.id === savedUserId);
+    if (user) setCurrentUser(user);
+  }
+
+  renderEvents();
+  renderLeaderboard();
+});
+
+// Persist current user for session restore
+const origSetCurrentUser = setCurrentUser;
+setCurrentUser = function(user) {
+  origSetCurrentUser(user);
+  if (user) localStorage.setItem('quiz_current_user', user.id);
+  else localStorage.removeItem('quiz_current_user');
+};
+</script>
+</body>
+</html>
