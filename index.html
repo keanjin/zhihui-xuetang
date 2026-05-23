@@ -416,35 +416,6 @@ select, select option {
 .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75em; font-weight: 600; }
 .admin-badge { background: var(--accent); color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 0.8em; }
 
-/* ========== AI Status & Settings ========== */
-.ai-status {
-  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  margin-right: 6px; vertical-align: middle;
-}
-.ai-status.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-.ai-status.offline { background: #7878a0; }
-.ai-gear {
-  background: none; border: 1px solid var(--border-strong); color: var(--text-dim);
-  border-radius: 50%; width: 32px; height: 32px; cursor: pointer;
-  font-size: 1.1em; display: inline-flex; align-items: center; justify-content: center;
-  transition: all 0.2s;
-}
-.ai-gear:hover { border-color: var(--accent); color: var(--accent-light); }
-.settings-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200;
-  display: flex; align-items: center; justify-content: center;
-  backdrop-filter: blur(4px);
-}
-.settings-panel {
-  width: 420px; max-width: 92vw;
-  background: var(--bg-surface); border: 1px solid var(--border-strong);
-  border-radius: 16px; padding: 28px;
-  box-shadow: var(--shadow-lg);
-}
-.settings-panel h3 { margin-bottom: 20px; font-size: 1.15em; }
-.settings-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
-.settings-row .btn { flex: 1; justify-content: center; }
-
 /* ========== Responsive ========== */
 @media (max-width: 768px) {
   .container { padding: 12px; }
@@ -518,8 +489,6 @@ select, select option {
         <option value="easy">简单</option><option value="medium">中等</option><option value="hard">困难</option>
       </select>
       <div class="theme-picker" id="themePicker"></div>
-      <button class="ai-gear" onclick="openAISettings()" title="AI 出题设置" id="aiGearBtn">⚙</button>
-      <span class="ai-status offline" id="aiStatusDot" title="AI 出题未配置"></span>
     </div>
 
     <!-- User Bar -->
@@ -613,36 +582,6 @@ select, select option {
         <button class="btn btn-primary btn-sm" onclick="saveEvent()">💾 保存事件</button>
         <button class="btn btn-sm" onclick="cancelEventForm()">取消</button>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- ===== AI SETTINGS MODAL ===== -->
-<div class="settings-overlay" id="aiSettingsOverlay" style="display:none;">
-  <div class="settings-panel">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-      <h3 style="margin:0;">🤖 AI 出题设置</h3>
-      <button class="btn btn-sm" onclick="closeAISettings()">✕</button>
-    </div>
-    <div class="form-group">
-      <label>API Key <span style="font-size:0.8em;color:var(--text-dim);">(MiniMax)</span></label>
-      <input type="password" id="aiApiKey" placeholder="输入你的 MiniMax API Key">
-    </div>
-    <div class="form-group">
-      <label>API 地址</label>
-      <input type="text" id="aiEndpoint" value="https://api.minimaxi.com/v1/chat/completions" placeholder="https://api.minimaxi.com/v1/chat/completions">
-    </div>
-    <div class="form-group">
-      <label>模型名称</label>
-      <input type="text" id="aiModel" value="MiniMax-M2.7-highspeed" placeholder="MiniMax-M2.7-highspeed">
-    </div>
-    <div style="background:var(--bg-elevated); padding:12px; border-radius:8px; margin:12px 0; font-size:0.82em; color:var(--text-muted);">
-      💡 API Key 存储在浏览器本地，仅用于你当前设备出题，不会上传到任何服务器。请在 <a href="https://platform.minimaxi.com" target="_blank" style="color:var(--accent-light);">MiniMax 开放平台</a> 获取 Key。
-    </div>
-    <div id="aiTestResult" style="text-align:center; margin:8px 0; font-size:0.85em;"></div>
-    <div class="settings-row">
-      <button class="btn btn-sm" onclick="testAIConnection()">🔗 测试连接</button>
-      <button class="btn btn-primary btn-sm" onclick="saveAISettings()">💾 保存设置</button>
     </div>
   </div>
 </div>
@@ -883,16 +822,11 @@ async function startQuiz(eventId) {
   document.getElementById('quizBody').innerHTML = `
     <div class="quiz-container">
       <div class="spinner"></div>
-      <p style="color:var(--text-secondary);">${isAIReady() ? '🤖 AI 正在生成题目...' : '📋 正在加载题库...'}</p>
+      <p style="color:var(--text-secondary);">🤖 AI 正在生成题目...</p>
     </div>`;
 
-  let questions = null;
-  if (isAIReady()) {
-    questions = await aiGenerateQuestions(event);
-  }
-  if (!questions) {
-    questions = generateBuiltinQuestions(event);
-  }
+  let questions = await aiGenerateQuestions(event);
+  if (!questions) questions = generateBuiltinQuestions(event);
 
   quizState = { event, questions, index: 0, score: 0, answered: false };
   showQuestion();
@@ -1210,84 +1144,17 @@ function deleteEvent(eventId) {
 }
 
 // ==================== AI QUESTION GENERATION ====================
-const AI_STORAGE_KEY = 'quiz_ai_config';
-
-function loadAIConfig() {
-  try {
-    const raw = localStorage.getItem(AI_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : { apiKey: '', endpoint: 'https://api.minimaxi.com/v1/chat/completions', model: 'MiniMax-M2.7-highspeed' };
-  } catch(e) { return { apiKey: '', endpoint: 'https://api.minimaxi.com/v1/chat/completions', model: 'MiniMax-M2.7-highspeed' }; }
-}
-
-let aiConfig = loadAIConfig();
-
-function isAIReady() { return !!(aiConfig.apiKey && aiConfig.endpoint && aiConfig.model); }
-
-function updateAIStatusDot() {
-  const dot = document.getElementById('aiStatusDot');
-  if (!dot) return;
-  dot.className = 'ai-status ' + (isAIReady() ? 'online' : 'offline');
-  dot.title = isAIReady() ? 'AI 出题已配置 (' + aiConfig.model + ')' : 'AI 出题未配置';
-}
-
-function openAISettings() {
-  document.getElementById('aiSettingsOverlay').style.display = 'flex';
-  document.getElementById('aiApiKey').value = aiConfig.apiKey || '';
-  document.getElementById('aiEndpoint').value = aiConfig.endpoint || 'https://api.minimaxi.com/v1/chat/completions';
-  document.getElementById('aiModel').value = aiConfig.model || 'MiniMax-M2.7-highspeed';
-  document.getElementById('aiTestResult').innerHTML = '';
-}
-
-function closeAISettings() {
-  document.getElementById('aiSettingsOverlay').style.display = 'none';
-}
-
-async function testAIConnection() {
-  const key = document.getElementById('aiApiKey').value.trim();
-  const endpoint = document.getElementById('aiEndpoint').value.trim();
-  const model = document.getElementById('aiModel').value.trim();
-  if (!key || !endpoint) {
-    document.getElementById('aiTestResult').innerHTML = '<span style="color:var(--error);">请填写 API Key 和地址</span>';
-    return;
-  }
-  document.getElementById('aiTestResult').innerHTML = '<div class="spinner" style="width:20px;height:20px;border-width:2px;margin:0 auto;"></div>';
-
-  try {
-    const resp = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-      body: JSON.stringify({
-        model: model,
-        messages: [{ role: 'user', content: '请回复"连接成功"四个字，不要其他内容。' }],
-        max_tokens: 20, temperature: 0
-      })
-    });
-    const data = await resp.json();
-    if (resp.ok && data.choices && data.choices[0]) {
-      document.getElementById('aiTestResult').innerHTML = '<span style="color:var(--success);">✅ 连接成功！模型: ' + model + '</span>';
-    } else {
-      document.getElementById('aiTestResult').innerHTML = '<span style="color:var(--error);">❌ ' + (data.error?.message || data.message || '未知错误') + '</span>';
-    }
-  } catch(e) {
-    document.getElementById('aiTestResult').innerHTML = '<span style="color:var(--error);">❌ 网络错误: ' + e.message + '</span>';
-  }
-}
-
-function saveAISettings() {
-  aiConfig.apiKey = document.getElementById('aiApiKey').value.trim();
-  aiConfig.endpoint = document.getElementById('aiEndpoint').value.trim();
-  aiConfig.model = document.getElementById('aiModel').value.trim();
-  localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiConfig));
-  updateAIStatusDot();
-  closeAISettings();
-  toast(isAIReady() ? 'AI 设置已保存 ✅' : 'AI 设置已清除', isAIReady() ? 'success' : 'info');
-}
+const aiConfig = {
+  apiKey: 'sk-api-XMqcyHVaYd4A4nStk4hEsMBg6phBOBpYa02pDSjY31qwN71h0smLr8EYqykkNtQmEBWpqYEUV9vNbOelj5B8zn-g2cNohKXEWOzSTu6L6p40AijFHf020a4',
+  endpoint: 'https://api.minimaxi.com/v1/chat/completions',
+  model: 'MiniMax-M2.7-highspeed'
+};
 
 async function aiGenerateQuestions(event) {
   const diffLabels = { easy: '简单', medium: '中等', hard: '困难' };
   const count = event.difficulty === 'easy' ? 3 : event.difficulty === 'hard' ? 5 : 4;
 
-  const prompt = `你是一个知识问答出题助手，为中国中小学生出题。
+  const prompt = `你是一个知识问答出题助手，为中国中小学生出题。请直接输出JSON，不要有任何思考过程或解释。
 
 请为"${event.title}"（学科：${event.type}，难度：${diffLabels[event.difficulty]}）生成 ${count} 道单选题。
 
@@ -1305,28 +1172,28 @@ async function aiGenerateQuestions(event) {
     const resp = await fetch(aiConfig.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiConfig.apiKey },
-      body: JSON.stringify({
-        model: aiConfig.model,
-        messages: [{ role: 'user', content: prompt }],
-        max_tokens: 3000, temperature: 0.8
-      })
+      body: JSON.stringify({ model: aiConfig.model, messages: [{ role: 'user', content: prompt }], max_tokens: 3000, temperature: 0.8 })
     });
     if (!resp.ok) throw new Error('API error ' + resp.status);
     const data = await resp.json();
     const content = data.choices?.[0]?.message?.content?.trim() || '';
-    // Extract JSON array from response (strip markdown code fences if any)
-    const jsonStr = content.replace(/```(?:json)?\s*/g, '').replace(/```\s*$/g, '').trim();
+    // Handle MiniMax reasoning model output: strip  tags if present
+    let jsonStr = content.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+    // Strip markdown code fences
+    jsonStr = jsonStr.replace(/```(?:json)?\s*/g, '').replace(/```\s*$/g, '').trim();
+    // Try to find JSON array in the response
+    const arrMatch = jsonStr.match(/\[[\s\S]*\]/);
+    if (arrMatch) jsonStr = arrMatch[0];
     const questions = JSON.parse(jsonStr);
-    if (!Array.isArray(questions) || questions.length === 0) throw new Error('Invalid response format');
-    // Validate each question has required fields
+    if (!Array.isArray(questions) || questions.length === 0) throw new Error('Invalid format');
     for (const q of questions) {
       if (!q.q || !Array.isArray(q.opts) || q.opts.length !== 4 || typeof q.correct !== 'number' || !q.exp) {
-        throw new Error('Question missing required fields');
+        throw new Error('Missing fields');
       }
     }
     return questions;
   } catch(e) {
-    console.warn('AI generation failed, using built-in questions:', e.message);
+    console.warn('AI failed, fallback to built-in:', e.message);
     return null;
   }
 }
@@ -1335,7 +1202,6 @@ async function aiGenerateQuestions(event) {
 document.addEventListener('DOMContentLoaded', () => {
   loadTheme();
   initThemePicker();
-  updateAIStatusDot();
 
   // Try auto-login from last session
   const savedUserId = localStorage.getItem('quiz_current_user');
